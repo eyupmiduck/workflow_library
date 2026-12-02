@@ -1,0 +1,123 @@
+name: PostgreSQL bleeding-edge sweep
+
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: Project name (repository basename, e.g. dml_utils).
+        type: string
+        required: true
+      postgres-image:
+        description: Base PostgreSQL image; leave empty to resolve the newest published alpine tag.
+        type: string
+        default: ""
+      build-custom-image:
+        description: Build the shared custom image (roles, plpgsql_check, pg_background) before testing.
+        type: boolean
+        default: true
+      java-version:
+        description: JDK version to build with.
+        type: string
+        default: "25"
+      maven-command:
+        description: Maven command to run; -Dpostgres.image is appended.
+        type: string
+        default: ./mvnw --batch-mode --no-transfer-progress clean verify
+
+jobs:
+  sweep:
+    name: Bleeding-edge PostgreSQL sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # The custom image and its build script live in the workflow_library
+          # submodule at scripts/. Liquibase-validation does not use it.
+          submodules: ${{ inputs.build-custom-image }}
+
+      - name: Resolve the newest published PostgreSQL alpine tag
+        id: image
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="${{ inputs.postgres-image }}"
+          if [ -z "$image" ]; then
+            image="$(python3 - <<'PY'
+          import json
+          import re
+          import urllib.request
+
+          # One page is enough: Docker Hub returns at most 100 matching tags,
+          # and the alpine tag set is far smaller than that. Querying only the
+          # alpine names avoids paginating 1,400+ tags and the API's rate limit.
+          url = "https://hub.docker.com/v2/repositories/library/postgres/tags?page_size=100&name=alpine"
+          request = urllib.request.Request(url, headers={"User-Agent": "curl/8.0"})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              payload = json.load(response)
+          tags = [tag["name"] for tag in payload.get("results", [])]
+
+          # Match both stable (19-alpine) and pre-release (20beta1-alpine,
+          # 20rc1-alpine) tags. The version-specific -alpine3.NN aliases are
+          # intentionally ignored; the plain -alpine tag is the moving one.
+          pattern = re.compile(r"^(\d+)(?:\.(\d+))?(?:(beta|rc)(\d+))?-alpine$")
+
+          def sort_key(tag):
+              match = pattern.match(tag)
+              major = int(match.group(1))
+              minor = int(match.group(2) or 0)
+              stage = match.group(3)
+              number = int(match.group(4) or 0)
+              # A future major beats a stable older one. Within a major, stable
+              # beats rc, which beats beta. This is deliberately "bleeding edge":
+              # 20beta1 is selected as soon as it is published.
+              rank = {"beta": 0, "rc": 1, None: 2}[stage]
+              return major, minor, rank, number
+
+          candidates = [tag for tag in tags if pattern.match(tag)]
+          if not candidates:
+              raise SystemExit("no postgres alpine tags found")
+          print("postgres:" + max(candidates, key=sort_key))
+          PY
+            )"
+          fi
+          case "$image" in
+            *:*) ;;
+            *) echo "postgres-image must include a tag: $image" >&2; exit 2 ;;
+          esac
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "Using PostgreSQL base image: $image"
+
+      - name: Set up Java ${{ inputs.java-version }}
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+          cache: maven
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      - name: Set up Python and SQLFluff
+        run: pip install sqlfluff
+
+      - name: Build custom PostgreSQL image
+        if: inputs.build-custom-image
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: scripts/build-postgres-image.sh "${{ steps.image.outputs.image }}"
+
+      - name: Build and test
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="${{ steps.image.outputs.image }}"
+          if [ "${{ inputs.build-custom-image }}" = "true" ]; then
+            prefix="$(printf '%s' "${{ inputs.project }}" | tr '_' '-')-"
+            image="${prefix}${image}"
+          fi
+          ${{ inputs.maven-command }} -Dpostgres.image="$image"
