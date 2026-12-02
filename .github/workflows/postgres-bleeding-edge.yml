@@ -97,8 +97,8 @@ jobs:
           java-version: ${{ inputs.java-version }}
           cache: maven
           server-id: github
-          server-username: GITHUB_ACTOR
-          server-password: GITHUB_TOKEN
+          server-username-env-var: GITHUB_ACTOR
+          server-password-env-var: GITHUB_TOKEN
 
       - name: Set up Python and SQLFluff
         run: pip install sqlfluff
