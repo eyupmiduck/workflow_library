@@ -76,12 +76,12 @@ jobs:
           java-version: ${{ inputs.java-version }}
           cache: maven
           # Writes a ~/.m2/settings.xml server entry (id `github`) so Maven can
-          # authenticate to GitHub Packages. `server-username`/`server-password`
+          # authenticate to GitHub Packages. `server-username-env-var`/`server-password-env-var`
           # are environment variable NAMES (not values); Maven resolves them at
           # runtime, so GITHUB_TOKEN must be exported to the Maven step below.
           server-id: github
-          server-username: GITHUB_ACTOR
-          server-password: GITHUB_TOKEN
+          server-username-env-var: GITHUB_ACTOR
+          server-password-env-var: GITHUB_TOKEN
 
       - name: Set up build prerequisites
         if: ${{ inputs.setup-command != '' }}
