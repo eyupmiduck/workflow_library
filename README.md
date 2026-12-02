@@ -10,6 +10,12 @@ pinned by commit SHA from each consumer's own workflow file:
 
 - `maven.yml` — builds the custom PostgreSQL image and runs the Maven build and
   tests against each PostgreSQL version in the matrix.
+- `postgres-bleeding-edge.yml` — weekly/manual sweep against the newest published
+  official PostgreSQL alpine tag. It resolves the tag from Docker Hub, so it picks
+  up a future major as soon as a `20beta1-alpine`/`20rc1-alpine`/`20-alpine` tag
+  exists. With `build-custom-image: true` it builds the shared image and passes
+  the prefixed tag as `postgres.image`; set it to `false` for projects such as
+  `liquibase_validation` that test the base image directly.
 - `maven-release.yml` — tag-driven release: build, deploy to GitHub Packages,
   create the GitHub Release. With `bump-snapshot: true` (and a `release-token`
   secret) it also opens a follow-up PR that bumps the root POM's `<revision>`
@@ -22,6 +28,26 @@ pinned by commit SHA from each consumer's own workflow file:
 
 Both Maven workflows take a `project` input (the repository basename, e.g.
 `dml_utils`) and build the image from the shared `postgres/` context.
+
+The bleeding-edge sweep is scheduled by each consumer, because GitHub schedules
+only run on the default branch of the repository that owns the workflow:
+
+```yaml
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+jobs:
+  sweep:
+    uses: eyupmiduck/workflow_library/.github/workflows/postgres-bleeding-edge.yml@<sha>
+    with:
+      project: dml_utils
+      maven-command: ./.github/scripts/maven-verify-retry.sh
+```
+
+For `liquibase_validation`, pass `build-custom-image: false` and use its normal
+`./mvnw --batch-mode --no-transfer-progress verify` command.
 
 ## Build and dev shims
 
