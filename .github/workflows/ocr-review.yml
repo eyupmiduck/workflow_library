@@ -57,7 +57,7 @@ jobs:
       - name: Get PR context
         id: pr-context
         if: github.event_name == 'issue_comment'
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        uses: actions/github-script@v9.0.0
         with:
           script: |
             const prNumber = context.issue.number;
@@ -72,7 +72,7 @@ jobs:
       - name: Run OpenCodeReview
         # Advisory only: a failed review must never block merging the PR.
         continue-on-error: true
-        uses: alibaba/open-code-review@1f5caf4d5b7d5324c6e4c836c971136e4010192e # v1.12.1
+        uses: alibaba/open-code-review@v1.12.1
         with:
           ocr_version: ${{ inputs.ocr-version }}
           # /v1 is required: the action configures OCR via `ocr config set

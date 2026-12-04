@@ -31,15 +31,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
         with:
           # The shared build/dev shims (including postgres/ and
           # build-postgres-image.sh) live in the workflow_library submodule
           # mounted at scripts/.
           submodules: true
+          persist-credentials: false
 
       - name: Set up Java ${{ inputs.java-version }}
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v5.7.0
         with:
           distribution: temurin
           java-version: ${{ inputs.java-version }}
@@ -55,14 +56,21 @@ jobs:
       - name: Set up Python and SQLFluff
         run: pip install sqlfluff
 
+      # The values below are passed through the environment rather than spliced
+      # into the script text, so a caller-supplied name or command cannot inject
+      # shell syntax.
       - name: Build custom PostgreSQL image
         env:
           PROJECT: ${{ inputs.project }}
-        run: scripts/build-postgres-image.sh ${{ matrix.postgres }}
+          POSTGRES_IMAGE: ${{ matrix.postgres }}
+        run: scripts/build-postgres-image.sh "$POSTGRES_IMAGE"
 
       - name: Build and test
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          PROJECT: ${{ inputs.project }}
+          MAVEN_COMMAND: ${{ inputs.maven-command }}
+          POSTGRES_IMAGE: ${{ matrix.postgres }}
         run: |
-          prefix="$(printf '%s' '${{ inputs.project }}' | tr '_' '-')-"
-          ${{ inputs.maven-command }} -Dpostgres.image="${prefix}${{ matrix.postgres }}"
+          prefix="$(printf '%s' "$PROJECT" | tr '_' '-')-"
+          $MAVEN_COMMAND -Dpostgres.image="${prefix}${POSTGRES_IMAGE}"

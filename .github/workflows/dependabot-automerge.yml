@@ -39,7 +39,7 @@ jobs:
     steps:
       - name: Fetch Dependabot metadata
         id: metadata
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        uses: dependabot/fetch-metadata@v3.1.0
 
       # update-type is the highest semver change in the PR, so a grouped
       # minor/patch PR reports semver-minor at most and a major update never
@@ -52,7 +52,8 @@ jobs:
           (steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
           steps.metadata.outputs.update-type == 'version-update:semver-patch') &&
           (inputs.grouped-only == false || steps.metadata.outputs.dependency-group != '')
-        run: gh pr merge --auto --${{ inputs.merge-method }} "$PR_URL"
+        run: gh pr merge --auto "--${MERGE_METHOD}" "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ github.token }}
+          MERGE_METHOD: ${{ inputs.merge-method }}
