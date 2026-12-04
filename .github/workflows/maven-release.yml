@@ -63,7 +63,7 @@ jobs:
 
     steps:
       - name: Checkout # zizmor: ignore[artipacked] the bump-snapshot step pushes with the checkout credential
-        uses: actions/checkout@v6.1.0
+        uses: actions/checkout@v7.0.1
         with:
           # The shared build/dev shims live in the workflow_library submodule at
           # scripts/ (including postgres/ and build-postgres-image.sh).
