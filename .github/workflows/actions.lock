@@ -12,14 +12,14 @@ workflows:
         - 'dependabot/fetch-metadata@v3.1.0'
     '.github/workflows/liquibase-changelog-linter.yml':
         - 'actions/checkout@v6.1.0'
-        - 'actions/setup-java@v5.7.0'
+        - 'actions/setup-java@v6.3.0'
         - 'github/codeql-action@v4.39.5'
     '.github/workflows/maven-release.yml':
         - 'actions/checkout@v6.1.0'
-        - 'actions/setup-java@v5.7.0'
+        - 'actions/setup-java@v6.3.0'
     '.github/workflows/maven.yml':
         - 'actions/checkout@v6.1.0'
-        - 'actions/setup-java@v5.7.0'
+        - 'actions/setup-java@v6.3.0'
     '.github/workflows/ocr-review.yml':
         - 'actions/github-script@v9.0.0'
         - 'alibaba/open-code-review@v1.12.1'
@@ -54,11 +54,6 @@ dependencies:
         commit: 'sha1-3a2844b7e9c422d3c10d287c895573f7108da1b3'
         owner_id: 44036562
         repo_id: 205262760
-    'actions/setup-java@v5.7.0':
-        ref: 'v5.7.0'
-        commit: 'sha1-b6effb05e454b25005698d916606bdc6ffcbf961'
-        owner_id: 44036562
-        repo_id: 196057608
     'actions/setup-java@v6.3.0':
         ref: 'v6.3.0'
         commit: 'sha1-d1374f8ac74474200d16ef8ecee22c7ae7a51880'
