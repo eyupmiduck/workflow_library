@@ -1,0 +1,32 @@
+# Keep the reusable workflows' GitHub Actions current. Dependabot also
+# regenerates the matching .github/workflows/actions.lock entry in the same
+# pull request (see actions-security.yml), so a bump PR is self-contained.
+#
+# Minor and patch updates are grouped into a single PR to reduce noise; major
+# updates arrive as individual PRs so they get a real review.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    reviewers:
+      - eyupmiduck
+    commit-message:
+      prefix: deps
+    # Wait a week before offering a new release, so a compromised or quickly
+    # yanked upstream version is more likely to be caught by the ecosystem
+    # before it reaches CI. Security updates are not delayed.
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
