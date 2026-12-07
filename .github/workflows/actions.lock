@@ -22,7 +22,7 @@ workflows:
         - 'actions/setup-java@v6.3.0'
     '.github/workflows/ocr-review.yml':
         - 'actions/github-script@v9.0.0'
-        - 'alibaba/open-code-review@v1.12.1'
+        - 'alibaba/open-code-review@v1.14.5'
     '.github/workflows/postgres-bleeding-edge.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
@@ -64,9 +64,9 @@ dependencies:
         commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
         owner_id: 44036562
         repo_id: 192625955
-    'alibaba/open-code-review@v1.12.1':
-        ref: 'v1.12.1'
-        commit: 'sha1-1f5caf4d5b7d5324c6e4c836c971136e4010192e'
+    'alibaba/open-code-review@v1.14.5':
+        ref: 'v1.14.5'
+        commit: 'sha1-de86a3b8461833376ede9c1ad03cf267d9056432'
         owner_id: 1961952
         repo_id: 1241960226
         uses:
