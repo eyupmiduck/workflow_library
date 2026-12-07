@@ -202,16 +202,19 @@ fi
 
 # Compare against the union of local and remote tags: `git fetch origin main`
 # does not fetch tags unreachable from main, so a release tag on another commit
-# would otherwise be missed and a non-newer version accepted.
+# would otherwise be missed and a non-newer version accepted. A failed remote
+# listing (for example no network) is not an error: the local tags still guard
+# the ordering.
 latest=""
-remote_tags="$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##')"
-if ! latest="$(printf '%s\n' "$remote_tags" | newest_tag "$tag")"; then
-    # Fall back to local tags if the remote returned none (for example no
-    # network or a fresh remote), so the ordering guard still applies.
-    if ! latest="$(git tag --list 'v*' | newest_tag "$tag")"; then
-        echo "version $version is not newer than the latest tag ${latest:-<none>}" >&2
-        exit 1
-    fi
+all_tags="$(
+    {
+        git ls-remote --tags --refs origin 'v*' 2>/dev/null || true
+        git tag --list 'v*'
+    } | sed 's#.*refs/tags/##' | sort -u
+)"
+if ! latest="$(printf '%s\n' "$all_tags" | newest_tag "$tag")"; then
+    echo "version $version is not newer than the latest tag ${latest:-<none>}" >&2
+    exit 1
 fi
 
 if [ -z "$yes" ]; then
