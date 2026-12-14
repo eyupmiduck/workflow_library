@@ -22,7 +22,7 @@ workflows:
         - 'actions/setup-java@v6.3.0'
     '.github/workflows/ocr-review.yml':
         - 'actions/github-script@v9.0.0'
-        - 'alibaba/open-code-review@v1.14.5'
+        - 'alibaba/open-code-review@v1.14.9'
     '.github/workflows/postgres-bleeding-edge.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
@@ -59,21 +59,21 @@ dependencies:
         commit: 'sha1-820762786026740c76f36085b0efc47a31fe5020'
         owner_id: 44036562
         repo_id: 189476904
-    'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02':
-        ref: 'v4.6.2'
-        commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
+    'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a':
+        ref: 'v7.0.1'
+        commit: 'sha1-043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         owner_id: 44036562
         repo_id: 192625955
-    'alibaba/open-code-review@v1.14.5':
-        ref: 'v1.14.5'
-        commit: 'sha1-de86a3b8461833376ede9c1ad03cf267d9056432'
+    'alibaba/open-code-review@v1.14.9':
+        ref: 'v1.14.9'
+        commit: 'sha1-90457245bcd4a0af3ad32856c8a4f03051c43e5f'
         owner_id: 1961952
         repo_id: 1241960226
         uses:
             - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
             - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
             - 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020'
-            - 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
+            - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
     'dependabot/fetch-metadata@v3.1.0':
         ref: 'v3.1.0'
         commit: 'sha1-25dd0e34f4fe68f24cc83900b1fe3fe149efef98'
