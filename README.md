@@ -29,6 +29,21 @@ pinned by commit SHA from each consumer's own workflow file:
 Both Maven workflows take a `project` input (the repository basename, e.g.
 `dml_utils`) and build the image from the shared `postgres/` context.
 
+`maven.yml`, `maven-release.yml` and `postgres-bleeding-edge.yml` accept optional
+`dockerhub-username` and `dockerhub-token` secrets to authenticate PostgreSQL
+image pulls and avoid Docker Hub's anonymous rate limits. Create the repository
+secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (a read-only Docker Hub access
+token) and map them explicitly:
+
+```yaml
+    secrets:
+      dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+      dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
+```
+
+If neither secret is provided, the workflows fall back to anonymous pulls;
+setting only one is an error.
+
 The bleeding-edge sweep is scheduled by each consumer, because GitHub schedules
 only run on the default branch of the repository that owns the workflow:
 
