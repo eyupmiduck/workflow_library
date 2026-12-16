@@ -19,6 +19,15 @@ on:
         description: Maven command to run; the postgres.image property is appended to it.
         type: string
         default: ./mvnw --batch-mode clean verify
+    secrets:
+      dockerhub-username:
+        description: >-
+          Docker Hub username for authenticating PostgreSQL image pulls
+          (optional; set together with dockerhub-token).
+        required: false
+      dockerhub-token:
+        description: Docker Hub access token paired with dockerhub-username.
+        required: false
 
 jobs:
   build:
@@ -55,6 +64,31 @@ jobs:
 
       - name: Set up Python and SQLFluff
         run: pip install sqlfluff
+
+      # Secrets are not allowed in step `if` expressions, so gate the login via
+      # a step output. Both secrets are optional; when neither is set the job
+      # falls back to anonymous pulls, and setting only one is an error.
+      - name: Check Docker Hub credentials
+        id: dockerhub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.dockerhub-username }}
+          DOCKERHUB_TOKEN: ${{ secrets.dockerhub-token }}
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ] && [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          elif [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::dockerhub-username and dockerhub-token must be set together"
+            exit 1
+          fi
+
+      - name: Log in to Docker Hub
+        if: steps.dockerhub.outputs.configured == 'true'
+        uses: docker/login-action@v4.8.0
+        with:
+          username: ${{ secrets.dockerhub-username }}
+          password: ${{ secrets.dockerhub-token }}
 
       # The values below are passed through the environment rather than spliced
       # into the script text, so a caller-supplied name or command cannot inject
