@@ -7,13 +7,13 @@ workflows:
         - 'actions/checkout@v7.0.1'
     '.github/workflows/codeql.yml':
         - 'actions/checkout@v7.0.1'
-        - 'github/codeql-action@v4.39.5'
+        - 'github/codeql-action@v4.39.6'
     '.github/workflows/dependabot-automerge.yml':
         - 'dependabot/fetch-metadata@v3.1.0'
     '.github/workflows/liquibase-changelog-linter.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
-        - 'github/codeql-action@v4.39.5'
+        - 'github/codeql-action@v4.39.6'
     '.github/workflows/maven-release.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
@@ -24,7 +24,7 @@ workflows:
         - 'docker/login-action@v4.8.0'
     '.github/workflows/ocr-review.yml':
         - 'actions/github-script@v9.0.0'
-        - 'alibaba/open-code-review@v1.14.9'
+        - 'alibaba/open-code-review@v1.14.13'
     '.github/workflows/postgres-bleeding-edge.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
@@ -67,9 +67,9 @@ dependencies:
         commit: 'sha1-043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         owner_id: 44036562
         repo_id: 192625955
-    'alibaba/open-code-review@v1.14.9':
-        ref: 'v1.14.9'
-        commit: 'sha1-90457245bcd4a0af3ad32856c8a4f03051c43e5f'
+    'alibaba/open-code-review@v1.14.13':
+        ref: 'v1.14.13'
+        commit: 'sha1-d15d02ffda8f4319406af310d9fec1a2b32eedda'
         owner_id: 1961952
         repo_id: 1241960226
         uses:
@@ -87,8 +87,8 @@ dependencies:
         commit: 'sha1-8aa5831fb8d48d8f76594c7ddde61ae58019f550'
         owner_id: 5429470
         repo_id: 287743349
-    'github/codeql-action@v4.39.5':
-        ref: 'v4.39.5'
-        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
+    'github/codeql-action@v4.39.6':
+        ref: 'v4.39.6'
+        commit: 'sha1-819595899d1cfe1cc8699600736abce75d59edb3'
         owner_id: 9919
         repo_id: 259445878
